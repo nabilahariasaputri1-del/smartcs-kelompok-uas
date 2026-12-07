@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart CS — Sentiment-Aware Chatbot</title>
+<style>
+:root{--bg:#0c0a1d;--card:#1a1640;--card2:#241f55;--tx:#f2f1ff;--mu:#a9a4d6;--lime:#c6ff3d;--vio:#a78bfa;
+--neg:#ff5d8f;--neu:#7dd3fc;--pos:#c6ff3d;--warn:#ffb74d;--r:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid #2b2663;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header h1 span{color:var(--lime)}
+.tabs{margin-left:auto;display:flex;gap:6px}
+.tab{background:none;border:1px solid #3a3480;color:var(--mu);padding:7px 14px;border-radius:99px;cursor:pointer;font:inherit}
+.tab.on{background:var(--lime);color:#14102e;border-color:var(--lime);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:1fr 330px;gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--r);padding:16px}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+#msgs{height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.m{max-width:82%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.m.user{align-self:flex-end;background:#4b3fd1}.m.bot{align-self:flex-start;background:var(--card2)}
+.m.agent{align-self:flex-start;background:#0f5132;border:1px solid #2fbf71}
+.m small{display:block;margin-top:6px;color:var(--mu);font-size:12px}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#14102e}
+.b-negatif{background:var(--neg)}.b-netral{background:var(--neu)}.b-positif{background:var(--pos)}
+.fb button{background:none;border:0;cursor:pointer;font-size:14px;opacity:.7}.fb button:hover{opacity:1}
+form.send{display:flex;gap:8px;margin-top:12px}
+input,textarea,select{background:#120f2e;border:1px solid #3a3480;color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit}
+form.send input{flex:1}
+.btn{background:var(--lime);color:#14102e;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.btn.sec{background:#3a3480;color:var(--tx)}.btn.sm{padding:5px 11px;font-size:13px;border-radius:9px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#120f2e;border:1px solid #3a3480;color:var(--mu);padding:5px 11px;border-radius:99px;cursor:pointer;font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}.bar .l{width:56px}
+.bar .t{flex:1;height:10px;background:#120f2e;border-radius:9px;overflow:hidden}.bar .f{height:100%;border-radius:9px;transition:width .4s}
+.bar .v{width:44px;text-align:right;color:var(--mu)}
+.f-negatif{background:var(--neg)}.f-netral{background:var(--neu)}.f-positif{background:var(--pos)}
+#trend{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.dot{width:16px;height:16px;border-radius:50%}
+.kv{font-size:13px;color:var(--mu);margin-top:8px}.kv b{color:var(--tx)}
+.alert{background:#4a1d3a;border:1px solid var(--neg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px}
+.note{font-size:12px;color:var(--mu);margin-top:12px}
+.hide{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid #2b2663;text-align:left;vertical-align:top}
+th{color:var(--mu);font-size:12px;text-transform:uppercase}
+tr.row{cursor:pointer}tr.row:hover{background:#221d52}
+.p-tinggi{color:var(--neg)}.p-sedang{color:var(--warn)}.p-rendah{color:var(--neu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:var(--r);padding:14px}.stat b{font-size:26px;display:block;color:var(--lime)}.stat span{color:var(--mu);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.login{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.conv{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.conv .m{max-width:95%;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 Smart<span>CS</span> <small style="color:var(--mu);font-weight:400">Sentiment-Aware Customer Service</small></h1>
+  <div class="tabs">
+    <button class="tab on" data-tab="chat">💬 Chat Pelanggan</button>
+    <button class="tab" data-tab="admin">🧑‍💼 Dashboard Agen</button>
+  </div>
+</header>
+
+<main>
+<!-- ================= CHAT ================= -->
+<section id="tab-chat">
+  <div class="grid">
+    <div class="card">
+      <h3>Percakapan</h3>
+      <div id="msgs"></div>
+      <div class="chips" id="chips"></div>
+      <form class="send" id="form">
+        <input id="inp" placeholder="Tulis pesan… (contoh: pesanan ORD-1001 sudah sampai mana?)" autocomplete="off" maxlength="1000">
+        <button class="btn" type="submit">Kirim</button>
+      </form>
+      <div class="note">🔒 Nomor telepon, email, dan nomor panjang otomatis disamarkan sebelum disimpan. Anda sedang berbicara dengan asisten AI; agen manusia dapat mengambil alih kapan saja.</div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Analisis Sentimen Real-time</h3>
+        <div id="probs"><div class="note">Kirim pesan untuk melihat analisis.</div></div>
+        <div class="kv">Label: <span id="lab">–</span> · Keyakinan: <b id="conf">–</b></div>
+        <div class="kv">Intent terdeteksi: <b id="int">–</b></div>
+        <div id="unc" class="alert hide">⚠️ Keyakinan model rendah — keputusan sebaiknya ditinjau manusia.</div>
+        <div id="tk" class="alert hide"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Tren Suasana Percakapan</h3>
+        <div id="trend"><span class="note">Belum ada data</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ADMIN ================= -->
+<section id="tab-admin" class="hide">
+  <div class="login">
+    <input id="key" type="password" placeholder="Admin key (default: admin123)">
+    <button class="btn" id="loginBtn">Masuk</button><span id="loginMsg" class="note"></span>
+  </div>
+  <div id="adminBody" class="hide">
+    <div class="stats" id="stats"></div>
+    <div class="two">
+      <div class="card"><h3>Distribusi Sentimen Pelanggan</h3><div id="dist"></div>
+        <h3 style="margin-top:18px">Topik Terbanyak</h3><div id="intents"></div></div>
+      <div class="card"><h3>Tambah / Ubah Knowledge Base (FAQ)</h3>
+        <input id="fi" placeholder="intent (huruf kecil_underscore)" style="width:100%;margin-bottom:8px">
+        <textarea id="fq" rows="3" placeholder="Contoh pertanyaan, satu per baris" style="width:100%;margin-bottom:8px"></textarea>
+        <textarea id="fa" rows="3" placeholder="Jawaban bot" style="width:100%;margin-bottom:8px"></textarea>
+        <button class="btn sm" id="faqBtn">Simpan FAQ</button> <span id="faqMsg" class="note"></span></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Tiket Eskalasi (urut prioritas)</h3>
+      <div style="margin-bottom:8px"><select id="flt"><option value="">Semua</option><option value="open">open</option><option value="in_progress">in_progress</option><option value="resolved">resolved</option></select>
+      <button class="btn sec sm" id="refresh">↻ Refresh</button></div>
+      <table><thead><tr><th>#</th><th>Prioritas</th><th>Status</th><th>Alasan</th><th>Ringkasan</th></tr></thead><tbody id="tickets"></tbody></table>
+      <div id="detail" class="hide" style="margin-top:16px;border-top:1px solid #2b2663;padding-top:14px">
+        <h3 id="dh">Detail</h3><div class="conv" id="conv"></div>
+        <div style="display:flex;gap:8px"><input id="ar" style="flex:1" placeholder="Balasan agen…"><button class="btn sm" id="arBtn">Kirim sebagai agen</button></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sec sm" data-st="in_progress">Tandai diproses</button>
+          <button class="btn sm" data-st="resolved">✔ Selesai</button>
+          <button class="btn sec sm" data-st="open">Buka lagi</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+let sid=sessionStorage.getItem('sid')||(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):String(Math.random()).slice(2).padEnd(20,'0'));
+sessionStorage.setItem('sid',sid);
+let lastId=0, seen=new Set(), trend=[], KEY='', curTicket=null;
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  $('#tab-chat').classList.toggle('hide',b.dataset.tab!=='chat');
+  $('#tab-admin').classList.toggle('hide',b.dataset.tab!=='admin');
+});
+
+// ---------- chat ----------
+const api=async(path,opt={},admin=false)=>{
+  opt.headers={'Content-Type':'application/json',...(admin?{'X-Admin-Key':KEY}:{}),...(opt.headers||{})};
+  const r=await fetch(path,opt); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||r.status); return j;
+};
+function addMsg(role,text,extra=''){
+  const d=document.createElement('div'); d.className='m '+role;
+  d.innerHTML=(role==='agent'?'<small>👩‍💼 Agen manusia</small>':'')+md(text)+extra;
+  $('#msgs').appendChild(d); $('#msgs').scrollTop=1e9; return d;
+}
+addMsg('bot','Halo! 👋 Saya asisten virtual CS (AI). Saya bisa bantu cek pesanan, pembayaran, refund, pengiriman, dan promo.');
+['Cek pesanan ORD-1001','Gimana cara refund?','Pengiriman lama banget, kecewa!','Pesanan ORD-1004 belum sampai','Aplikasinya mantap, makasih!'].forEach(t=>{
+  const c=document.createElement('span'); c.className='chip'; c.textContent=t; c.onclick=()=>{$('#inp').value=t;$('#form').requestSubmit()}; $('#chips').appendChild(c)});
+
+function showAnalysis(r){
+  const p=r.sentiment.probs;
+  $('#probs').innerHTML=['negatif','netral','positif'].map(l=>`<div class="bar"><span class="l">${l}</span><span class="t"><span class="f f-${l}" style="display:block;width:${(p[l]*100).toFixed(0)}%"></span></span><span class="v">${(p[l]*100).toFixed(0)}%</span></div>`).join('');
+  $('#lab').innerHTML=`<span class="badge b-${r.sentiment.label}">${r.sentiment.label}</span>`;
+  $('#conf').textContent=(r.sentiment.confidence*100).toFixed(1)+'%';
+  $('#int').textContent=(r.intent.name||'tidak terjawab')+(r.intent.name?` (${r.intent.score})`:'');
+  $('#unc').classList.toggle('hide',!r.uncertain);
+  if(r.ticket){$('#tk').classList.remove('hide');$('#tk').innerHTML=`🎫 Tiket <b>#${r.ticket.id}</b> · prioritas <b>${r.ticket.priority}</b><br><small>${esc(r.ticket.reasons.join('; '))}</small>`}
+  trend.push(r.sentiment.label);
+  $('#trend').innerHTML=trend.map(l=>`<span class="dot f-${l}" title="${l}"></span>`).join('');
+}
+$('#form').onsubmit=async e=>{
+  e.preventDefault(); const t=$('#inp').value.trim(); if(!t) return; $('#inp').value='';
+  const u=addMsg('user',t); const wait=addMsg('bot','…');
+  try{
+    const r=await api('/api/chat',{method:'POST',body:JSON.stringify({session_id:sid,message:t})});
+    seen.add(r.user_message_id); seen.add(r.bot_message_id); lastId=Math.max(lastId,r.bot_message_id);
+    u.insertAdjacentHTML('beforeend',`<small><span class="badge b-${r.sentiment.label}">${r.sentiment.label}</span> ${(r.sentiment.confidence*100).toFixed(0)}%</small>`);
+    wait.remove();
+    addMsg('bot',r.reply,`<small class="fb">Membantu? <button data-id="${r.bot_message_id}" data-r="1">👍</button><button data-id="${r.bot_message_id}" data-r="-1">👎</button></small>`);
+    showAnalysis(r);
+  }catch(err){wait.textContent='⚠️ Gagal: '+err.message}
+};
+$('#msgs').addEventListener('click',async e=>{
+  const b=e.target.closest('.fb button'); if(!b) return;
+  await api('/api/feedback',{method:'POST',body:JSON.stringify({message_id:+b.dataset.id,rating:+b.dataset.r})});
+  b.parentElement.textContent='Terima kasih atas masukannya 🙏';
+});
+// polling balasan agen manusia
+setInterval(async()=>{
+  try{const h=await api(`/api/history/${sid}?after=${lastId}`);
+    h.messages.forEach(m=>{lastId=Math.max(lastId,m.id); if(m.role==='agent'&&!seen.has(m.id)){seen.add(m.id);addMsg('agent',m.text)} seen.add(m.id)})}catch(e){}
+},4000);
+
+// ---------- admin ----------
+$('#loginBtn').onclick=async()=>{
+  KEY=$('#key').value; try{await loadAdmin(); $('#adminBody').classList.remove('hide'); $('#loginMsg').textContent='✔ masuk'}
+  catch(e){$('#loginMsg').textContent='✖ '+e.message}
+};
+async function loadAdmin(){
+  const s=await api('/api/stats',{},true);
+  const tk=s.tickets||{}; const fb=s.feedback||{};
+  $('#stats').innerHTML=[['Sesi',s.total_sessions],['Pesan pelanggan',s.total_user_messages],['Tiket open',tk.open||0],['Tiket diproses',tk.in_progress||0],['Tiket selesai',tk.resolved||0],['👍 / 👎',(fb.helpful||0)+' / '+(fb.not_helpful||0)]]
+    .map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('#dist').innerHTML=['negatif','netral','positif'].map(l=>{const x=(s.sentiment||{})[l]||{pct:0,count:0};
+    return `<div class="bar"><span class="l">${l}</span><span class="t"><span class="f f-${l}" style="display:block;width:${x.pct}%"></span></span><span class="v">${x.pct}%</span></div>`}).join('');
+  const ints=Object.entries(s.intents||{}).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=Math.max(1,...ints.map(i=>i[1]));
+  $('#intents').innerHTML=ints.map(([k,v])=>`<div class="bar"><span class="l" style="width:110px">${esc(k)}</span><span class="t"><span class="f" style="display:block;background:var(--vio);width:${100*v/mx}%"></span></span><span class="v">${v}</span></div>`).join('');
+  await loadTickets();
+}
+async function loadTickets(){
+  const st=$('#flt').value; const r=await api('/api/tickets'+(st?`?status=${st}`:''),{},true);
+  $('#tickets').innerHTML=r.tickets.map(t=>`<tr class="row" data-id="${t.id}"><td>#${t.id}</td><td class="p-${t.priority}"><b>${t.priority}</b></td><td>${t.status}</td><td>${esc(t.reason)}</td><td>${esc(t.summary||'')}</td></tr>`).join('')||'<tr><td colspan=5 class="note">Belum ada tiket.</td></tr>';
+}
+$('#flt').onchange=loadTickets; $('#refresh').onclick=loadAdmin;
+$('#tickets').onclick=async e=>{const tr=e.target.closest('tr.row'); if(!tr) return; openTicket(tr.dataset.id)};
+async function openTicket(id){
+  const t=await api('/api/tickets/'+id,{},true); curTicket=id; $('#detail').classList.remove('hide');
+  $('#dh').textContent=`Tiket #${id} — ${t.priority} — ${t.status}`;
+  $('#conv').innerHTML=t.messages.map(m=>`<div class="m ${m.role}">${md(m.text)}${m.sentiment?`<small><span class="badge b-${m.sentiment}">${m.sentiment}</span> ${(m.confidence*100).toFixed(0)}%</small>`:''}</div>`).join('');
+  $('#conv').scrollTop=1e9;
+}
+$('#arBtn').onclick=async()=>{const v=$('#ar').value.trim(); if(!v||!curTicket) return;
+  await api(`/api/tickets/${curTicket}/reply`,{method:'POST',body:JSON.stringify({text:v})},true); $('#ar').value=''; openTicket(curTicket); loadTickets()};
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
+  const note=b.dataset.st==='resolved'?(prompt('Catatan penyelesaian (opsional):')||null):null;
+  await api('/api/tickets/'+curTicket,{method:'PATCH',body:JSON.stringify({status:b.dataset.st,resolved_note:note})},true); openTicket(curTicket); loadAdmin()});
+$('#faqBtn').onclick=async()=>{
+  try{await api('/api/faq',{method:'POST',body:JSON.stringify({intent:$('#fi').value.trim(),questions:$('#fq').value.split('\n').map(x=>x.trim()).filter(Boolean),answer:$('#fa').value.trim()})},true);
+    $('#faqMsg').textContent='✔ tersimpan & langsung aktif'}catch(e){$('#faqMsg').textContent='✖ '+e.message}};
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+[
+  {
+    "accuracy": 0.7187,
+    "macro_precision": 0.7581,
+    "macro_recall": 0.7033,
+    "macro_f1": 0.7201,
+    "per_class": {
+      "negatif": {
+        "precision": 0.7664,
+        "recall": 0.7315,
+        "f1": 0.7485,
+        "support": 704
+      },
+      "netral": {
+        "precision": 0.8884,
+        "recall": 0.6179,
+        "f1": 0.7289,
+        "support": 335
+      },
+      "positif": {
+        "precision": 0.6196,
+        "recall": 0.7606,
+        "f1": 0.6829,
+        "support": 589
+      }
+    },
+    "confusion_matrix": [
+      [
+        515,
+        5,
+        184
+      ],
+      [
+        37,
+        207,
+        91
+      ],
+      [
+        120,
+        21,
+        448
+      ]
+    ],
+    "train_seconds": 0.7,
+    "n_features": 539,
+    "name": "E0 Baseline",
+    "config": {
+      "normalize": false,
+      "negation": false,
+      "stem": false,
+      "ngram": [
+        1,
+        1
+      ],
+      "hidden": [
+        64
+      ],
+      "dropout": 0.0,
+      "l2": 0.0,
+      "lr": 0.001
+    }
+  },
+  {
+    "accuracy": 0.777,
+    "macro_precision": 0.7917,
+    "macro_recall": 0.7584,
+    "macro_f1": 0.7696,
+    "per_class": {
+      "negatif": {
+        "precision": 0.8336,
+        "recall": 0.804,
+        "f1": 0.8185,
+        "support": 704
+      },
+      "netral": {
+        "precision": 0.8467,
+        "recall": 0.6597,
+        "f1": 0.7416,
+        "support": 335
+      },
+      "positif": {
+        "precision": 0.6948,
+        "recall": 0.8115,
+        "f1": 0.7486,
+        "support": 589
+      }
+    },
+    "confusion_matrix": [
+      [
+        566,
+        17,
+        121
+      ],
+      [
+        25,
+        221,
+        89
+      ],
+      [
+        88,
+        23,
+        478
+      ]
+    ],
+    "train_seconds": 0.5,
+    "n_features": 406,
+    "name": "E1 +Normalisasi",
+    "config": {
+      "normalize": true,
+      "negation": false,
+      "stem": true,
+      "ngram": [
+        1,
+        1
+      ],
+      "hidden": [
+        64
+      ],
+      "dropout": 0.0,
+      "l2": 0.0,
+      "lr": 0.001
+    }
+  },
+  {
+    "accuracy": 0.7924,
+    "macro_precision": 0.7964,
+    "macro_recall": 0.7815,
+    "macro_f1": 0.7873,
+    "per_class": {
+      "negatif": {
+        "precision": 0.8397,
+        "recall": 0.8111,
+        "f1": 0.8251,
+        "support": 704
+      },
+      "netral": {
+        "precision": 0.8182,
+        "recall": 0.7254,
+        "f1": 0.769,
+        "support": 335
+      },
+      "positif": {
+        "precision": 0.7312,
+        "recall": 0.8081,
+        "f1": 0.7677,
+        "support": 589
+      }
+    },
+    "confusion_matrix": [
+      [
+        571,
+        30,
+        103
+      ],
+      [
+        20,
+        243,
+        72
+      ],
+      [
+        89,
+        24,
+        476
+      ]
+    ],
+    "train_seconds": 1.7,
+    "n_features": 1960,
+    "name": "E2 +Negasi+Bigram",
+    "config": {
+      "normalize": true,
+      "negation": true,
+      "stem": true,
+      "ngram": [
+        1,
+        2
+      ],
+      "hidden": [
+        64
+      ],
+      "dropout": 0.0,
+      "l2": 0.0,
+      "lr": 0.001
+    }
+  },
+  {
+    "accuracy": 0.8225,
+    "macro_precision": 0.8214,
+    "macro_recall": 0.8259,
+    "macro_f1": 0.8235,
+    "per_class": {
+      "negatif": {
+        "precision": 0.8459,
+        "recall": 0.8267,
+        "f1": 0.8362,
+        "support": 704
+      },
+      "netral": {
+        "precision": 0.8232,
+        "recall": 0.8478,
+        "f1": 0.8353,
+        "support": 335
+      },
+      "positif": {
+        "precision": 0.795,
+        "recall": 0.8031,
+        "f1": 0.799,
+        "support": 589
+      }
+    },
+    "confusion_matrix": [
+      [
+        582,
+        34,
+        88
+      ],
+      [
+        17,
+        284,
+        34
+      ],
+      [
+        89,
+        27,
+        473
+      ]
+    ],
+    "train_seconds": 2.5,
+    "n_features": 1960,
+    "name": "E3 Final (2 layer+dropout+L2)",
+    "config": {
+      "normalize": true,
+      "negation": true,
+      "stem": true,
+      "ngram": [
+        1,
+        2
+      ],
+      "hidden": [
+        128,
+        64
+      ],
+      "dropout": 0.3,
+      "l2": 0.0001,
+      "lr": 0.001
+    }
+  }
+]

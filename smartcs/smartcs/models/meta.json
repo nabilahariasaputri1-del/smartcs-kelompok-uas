@@ -1,0 +1,22 @@
+{
+  "labels": [
+    "negatif",
+    "netral",
+    "positif"
+  ],
+  "normalize": true,
+  "negation": true,
+  "stem": true,
+  "ngram": [
+    1,
+    2
+  ],
+  "hidden": [
+    128,
+    64
+  ],
+  "metrics": {
+    "accuracy": 0.8225,
+    "macro_f1": 0.8235
+  }
+}
